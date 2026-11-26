@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.sqlite3
+*.db
 
 # Node
 node_modules/
