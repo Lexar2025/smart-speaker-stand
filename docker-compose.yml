@@ -1,4 +1,4 @@
-services:
+﻿services:
   db:
     image: postgres:16-alpine
     environment:
@@ -27,7 +27,7 @@ services:
     restart: unless-stopped
 
   llm:
-    image: ghcr.io/example/smart-speaker-stand/cw-llm-stub:${TAG:-latest}
+    image: ghcr.io/lexar2025/smart-speaker-stand/cw-llm-stub:${TAG:-latest}
     build: ./services/llm
     environment:
       REPLY_DELAY_MS: "300"
@@ -40,7 +40,7 @@ services:
     restart: unless-stopped
 
   tts:
-    image: ghcr.io/example/smart-speaker-stand/cw-tts-stub:${TAG:-latest}
+    image: ghcr.io/lexar2025/smart-speaker-stand/cw-tts-stub:${TAG:-latest}
     build: ./services/tts
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
@@ -51,7 +51,7 @@ services:
     restart: unless-stopped
 
   backend:
-    image: ghcr.io/example/smart-speaker-stand/cw-backend:${BACKEND_TAG:-${TAG:-latest}}
+    image: ghcr.io/lexar2025/smart-speaker-stand/cw-backend:${BACKEND_TAG:-${TAG:-latest}}
     build: ./backend
     environment:
       DATABASE_URL: postgresql+asyncpg://postgres:${DB_PASSWORD:-postgres}@db:5432/dialogues
@@ -76,7 +76,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ghcr.io/example/smart-speaker-stand/cw-frontend:${TAG:-latest}
+    image: ghcr.io/lexar2025/smart-speaker-stand/cw-frontend:${TAG:-latest}
     build: ./frontend
     depends_on: [backend]
     networks: [frontend-net]
