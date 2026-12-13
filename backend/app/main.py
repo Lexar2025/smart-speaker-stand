@@ -90,7 +90,7 @@ async def health():
     try:
         async with engine.connect() as conn:
             await conn.exec_driver_sql("SELECT 1")
-    except SQLAlchemyError:
+    except (SQLAlchemyError, OSError):
         db_ok = False
 
     redis_ok = False
@@ -138,8 +138,12 @@ async def ask_agent(body: AskRequest, session: AsyncSession = Depends(get_db)):
 
     # 3. Сохранение в БД
     dialogue = Dialogue(user_query=query, agent_response=answer)
-    session.add(dialogue)
-    await session.commit()
+    try:
+        session.add(dialogue)
+        await session.commit()
+    except (SQLAlchemyError, OSError) as e:
+        logger.error("БД недоступна: %s", e)
+        raise HTTPException(status_code=503, detail="Database unavailable") from e
 
     return AskResponse(query=query, response=answer, audio_url=audio_url)
 
