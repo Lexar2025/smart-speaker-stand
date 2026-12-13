@@ -68,12 +68,12 @@ jobs:
 
   deploy:
     needs: build
-    # Запускается только после настройки self-hosted runner и переменной DEPLOY_DIR
-    if: vars.DEPLOY_DIR != ''
+    # Путь к стенду задаётся переменной DEPLOY_DIR; если она не задана —
+    # используется путь по умолчанию (self-hosted runner на ноутбуке)
     runs-on: [self-hosted, laptop]
     steps:
       - name: Deploy stack
-        working-directory: ${{ vars.DEPLOY_DIR }}
+        working-directory: ${{ vars.DEPLOY_DIR || 'C:\Users\user\smart-speaker-stand' }}
         run: |
           docker compose pull
           docker compose up -d --remove-orphans

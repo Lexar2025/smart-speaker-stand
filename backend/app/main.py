@@ -75,6 +75,9 @@ class AskRequest(BaseModel):
     query: str
 
 
+APP_VERSION = "1.0.1"
+
+
 class AskResponse(BaseModel):
     query: str
     response: str
@@ -102,6 +105,7 @@ async def health():
         "status": "healthy" if db_ok else "degraded",
         "database": db_ok,
         "redis": redis_ok,
+        "version": APP_VERSION,
     }
 
 
