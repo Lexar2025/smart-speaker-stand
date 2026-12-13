@@ -1,0 +1,10 @@
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "LOG"]
+# B008: Depends(...) в аргументах — стандартный приём FastAPI
+ignore = ["B008"]
+
+[lint.isort]
+known-first-party = ["app"]

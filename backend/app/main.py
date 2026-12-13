@@ -4,12 +4,15 @@ from contextlib import asynccontextmanager
 
 import httpx
 import redis.asyncio as redis
-from sqlalchemy.exc import SQLAlchemyError
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+logger = logging.getLogger(__name__)
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./test.db")
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
@@ -117,7 +120,7 @@ async def ask_agent(body: AskRequest, session: AsyncSession = Depends(get_db)):
                 data = resp.json()
                 answer = data.get("text", answer)
     except httpx.RequestError as e:
-        logging.warning("LLM недоступен: %s", e)
+        logger.warning("LLM недоступен: %s", e)
 
     # 2. Запрос к TTS (получение аудио)
     audio_url = None
@@ -127,7 +130,7 @@ async def ask_agent(body: AskRequest, session: AsyncSession = Depends(get_db)):
             if resp.status_code == 200:
                 audio_url = "/api/tts/audio-mock"
     except httpx.RequestError as e:
-        logging.warning("TTS недоступен: %s", e)
+        logger.warning("TTS недоступен: %s", e)
 
     # 3. Сохранение в БД
     dialogue = Dialogue(user_query=query, agent_response=answer)
@@ -139,7 +142,6 @@ async def ask_agent(body: AskRequest, session: AsyncSession = Depends(get_db)):
 
 @app.get("/api/history")
 async def history(session: AsyncSession = Depends(get_db)):
-    from sqlalchemy import select
     result = await session.execute(select(Dialogue).order_by(Dialogue.id.desc()).limit(20))
     items = result.scalars().all()
     return [{"id": d.id, "query": d.user_query, "response": d.agent_response} for d in items]
