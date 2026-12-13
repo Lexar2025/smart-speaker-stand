@@ -1,1 +1,1 @@
-Internal Server Error
+{"status":"healthy","database":true,"redis":false,"version":"1.0.1"}

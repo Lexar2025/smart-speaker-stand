@@ -32,7 +32,11 @@
     environment:
       REPLY_DELAY_MS: "300"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request as u; u.urlopen('http://localhost:8000/health')
       interval: 10s
       timeout: 3s
       retries: 5
@@ -43,7 +47,11 @@
     image: ghcr.io/lexar2025/smart-speaker-stand/cw-tts-stub:${TAG:-latest}
     build: ./services/tts
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request as u; u.urlopen('http://localhost:8000/health')
       interval: 10s
       timeout: 3s
       retries: 5
@@ -68,7 +76,11 @@
       tts:
         condition: service_started
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request as u; u.urlopen('http://localhost:8000/health')
       interval: 10s
       timeout: 3s
       retries: 5
